@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  SUPPORT
+}
+
+model User {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  role      Role     @default(EDITOR)
+
+  email     String?  @unique
+  phone     String?  @unique
+  name      String?
+
+  // NOTE: if you later use email+password locally, store a hash here
+  passwordHash String?
+
+  sessions  Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  token     String   @unique
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  titleAr     String
+  titleEn     String?
+  descriptionAr String?
+  descriptionEn String?
+
+  price       Int      @default(0) // IQD
+  currency    String   @default("IQD")
+
+  coverImageUrl String?
+  isPublished Boolean @default(false)
+
+  lessons     Lesson[]
+}
+
+model Lesson {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  titleAr   String
+  titleEn   String?
+  videoUrl  String?
+  order     Int      @default(0)
+}
+
+model SiteText {
+  id        String   @id @default(cuid())
+  key       String   @unique  // e.g. "home.hero.title"
+  ar        String
+  en        String?
+  updatedAt DateTime @updatedAt
+}

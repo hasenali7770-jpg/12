@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    container_name: esraa_db
+    environment:
+      POSTGRES_USER: esraa
+      POSTGRES_PASSWORD: esraa_pass
+      POSTGRES_DB: esraa_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - esraa_pg:/var/lib/postgresql/data
+volumes:
+  esraa_pg:
